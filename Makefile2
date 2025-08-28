@@ -1,0 +1,6 @@
+$(CC)=gcc
+ARCH=x86
+sys1:sys1.c
+	$(CC) sys1.c -o sys1
+clean:
+	rm -rf sys1

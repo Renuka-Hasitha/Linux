@@ -1,0 +1,520 @@
+1.What is OS?
+->OS has kernel and user space.All the Applications will run on the user space and in the kernel space kernel programs or modules run.
+So all the obj files get dumped into a cd and when we run that compact disk we can install the OS.
+->But before OS we can have,BIOS(firmware).
+This BIOS will run and it will fetch the application we have from the ROM and displays it on RAM.When we get the OS it will do these.
+Stages of compiling
+
+[i.pre processing-.i file=gcc -E test.c -o test.i =>It will     
+    Removal of Comments
+    Expansion of Macros
+    Expansion of the included files.
+    Conditional compilation
+    
+ii.compilation - .S files gcc -S test.i -o test.S
+ High level to assembly language
+ 
+iii.Assmebler gcc -c test.s -o test.o 
+assembly language with OPCODE
+
+iv.Linker gcc test.o -o test)
+The linker will fetch the library to get the definitions of functions
+Static Linking: All the code is copied to the single file and then executable file is created.
+Dynamic Linking: Only the names of the shared libraries is added to the code and then it is referred during the execution.
+
+For humanreadable form=objdump -D test
+In the c library we have pre compiled object files
+libc->printf.o and scanf.o files ]
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+GDB TOOLS:gcc,gdb make and gdb debugger
+
+gcc-> compiler used to compile .c files
+-----------------------------------------------------------
+gdb make: A makefile should be created.
+          (vi Makefile )
+          what to write?
+
+target:dependency
+	(tab space)command
+for eg:
+hello:hello.c
+	gcc hello.c -o hello
+to run this, cmd=make   (a specific file like Makefile 1=> make -f Makefile1)
+to remove it,
+clean:
+	rm -rf *.o 
+it will forcefully delete the object files.cmd=make clean (make -f Makefile1 clean)
+------------------------------------------------------------------------------------------------
+Create a header file to access all the other files.
+#ifndef ARITHMETIC_H
+#define ARITHMETIC_H
+
+int add(int a,int b);
+int sub(int a,int b);
+int mul(int a,int b);
+int div(int a,int b);
+int factorial(int n);
+
+#endif 
+What is there in one function lets see;
+#include "arithmetic.h"
+int add(int a,int b)
+{
+ return (a+b);
+}
+
+In this way we can access other files in a single file using header.
+------------------------------------------------------------------------------------------------
+Memory layout
+-------------------------------------------------------------------------------------------------
+GNU debugger
+gcc -g test.c add.c sub.c mul.c div.c factorial.c -o test=>This will debug the contents of the file
+gdb test (the object file)
+For running it ==refer assignment 2 on debugging.
+run-to run the program
+breakpoint-to break the compiling at that line number
+(gdb) breakpoint/b 2(line no)
+step-to step into a function 
+backtrace(bt)-to check the number of stack frames created in the memory layout.
+next-next is used to go to next part of the stepped in function
+watch- its used to watch the changes in a variable cmnd= watch fact
+set-to set the value of a varaible temporarily cmnd=set a=3
+print- to print the values cmnd=p a
+info breakpoints=>here we et the breakpoint number then we can enable or disable based on the breakpoint number
+disable and enable a breakpoint->enable b (b no)
+delete-to delete a breakpoint (num of b)
+finish-to come out of the function
+quit-to exit debugging
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+System calls
+How system call works?
+A system call is a way for a program to request a service from the operating system's kernel. These services include things like reading from a file, writing to a file, creating processes, allocating memory, and communicating with hardware.
+User Mode vs Kernel Mode
+
+    Programs run in user mode, which has limited access to system resources.
+    The kernel mode has full access to hardware and system resources.
+    A system call switches the CPU from user mode to kernel mode.
+
+    The program uses a library function (like read(), write(), fork(), etc.).
+    This function prepares the arguments and triggers a software interrupt or trap (e.g., int 0x80 on x86 or syscall instruction on x86_64).
+
+    The CPU switches to kernel mode.
+    The kernel looks up the system call number in a system call table.
+    It calls the corresponding kernel function.
+    
+System Call	Purpose
+read()	Read data from a file or device
+write()	Write data to a file or device
+open()	Open a file
+close()	Close a file
+fork()	Create a new process
+exec()	Replace process image
+wait()	Wait for a child process
+exit()	Terminate a process
+
+1. `open()`
+**Purpose**: Open a file.
+**Syntax**:int open(const char *pathname, int flags);
+**Example**:
+int fd = open("example.txt", O_RDONLY);
+
+2. `read()`
+**Purpose**: Read data from a file descriptor.
+**Syntax**: ssize_t read(int fd, void *buf, size_t count);
+**Example**:c
+char buffer[100];
+read(fd, buffer, sizeof(buffer));
+
+
+3. `write()`
+**Purpose**: Write data to a file descriptor.
+**Syntax**: ssize_t write(int fd, const void *buf, size_t count);
+**Example**:c
+write(fd, "Hello, world!", 13);
+
+4. `close()`
+**Purpose**: Close an open file descriptor.
+**Syntax**: int close(int fd);
+**Example**:c
+close(fd);
+
+5. fork()
+Purpose: Create a new process.
+Syntax: pid_t fork(void);
+**Example**:
+pid_t pid = fork();
+if (pid == 0) 
+{
+    printf("Child process\n");
+} else 
+{
+    printf("Parent process\n");
+}
+
+6. `exec()` family
+**Purpose**: Replace current process image with a new one.
+**Syntax**: int execl(const char *path, const char *arg, ..., NULL);
+**Example**:c=execl("/bin/ls", "ls", "-l", NULL);
+
+7. wait()
+**Purpose**: Wait for a child process to finish.
+**Syntax**: pid_t wait(int *status);
+**Example**:c
+int status;
+wait(&status);
+
+
+8. `exit()`
+**Purpose**: Terminate the calling process.
+**Syntax**:void exit(int status);
+**Example**: exit(0);
+
+
+9. `syscall()`
+**Purpose**: Make a direct system call.
+**Syntax**: long syscall(long number, ...);
+**Example**:
+#include <sys/syscall.h>
+syscall(SYS_write, 1, "Hello\n", 6);
+
+10.lseek()
+Purpose:to move the file offset
+Syntax: off_t lseek(int fd, off_t offset, int whence);
+
+whence: Starting point for the offset. It can be:
+
+    SEEK_SET: Beginning of the file.
+    SEEK_CUR: Current position.
+    SEEK_END: End of the file.
+    
+whence Value	Meaning	 Description
+SEEK_SET	Start	 Moves the file offset to offset bytes from the beginning of the file.
+SEEK_CUR	Current	 Moves the file offset to offset bytes from the current position.
+SEEK_END	End	 Moves the file offset to offset bytes from the end of the file.
+
+11.ioctl()
+Purpose:The ioctl() system call in C is used to perform device-specific input/output operations that aren't covered by standard system calls like read() or write(). It's often used for interacting with hardware devices, terminal settings, or network interfaces.
+Syntax: int ioctl(int fd, unsigned long request, ...);
+
+
+File Descriptors:
+We have standard 3 file descriptors:
+Fd	Name	                Purpose	                                        Symbolic Constant
+0	Standard Input	 Used to read input (usually from keyboard)	STDIN_FILENO
+1	Standard Output	 Used to write output (usually to terminal)	STDOUT_FILENO
+2	Standard Error	 Used to write error messages	                STDERR_FILENO
+
+Example:
+write(STDOUT_FILENO, "Hello, world!\n", 14);  // Output to terminal
+write(STDERR_FILENO, "Error occurred!\n", 16); // Error message
+read(STDIN_FILENO, buffer, sizeof(buffer));   // Read user input
+
+
+Headers Concept: 
+To open one file output to the other,we can use headers concept
+where->headers consist of the function declarations and not the definitions.
+Refer assignment 2
+
+Scenario: Imagine you have a header file called myheader.h. If you include it in multiple .c files, the compiler might include it more than once, causing errors like "redefinition of function or variable."
+
+To prevent this, you wrap the header file with:
+
+    #ifndef HEADER_NAME → "If this name hasn't been defined yet..."
+    #define HEADER_NAME → "...then define it now."
+    #endif → "...and stop checking here."
+
+So the next time the compiler sees #include "myheader.h", it skips the content because HEADER_NAME is already defined.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Multi-Processing:
+
+we get multi processing with fork().
+fork() will create a child process.That child process gets the same memory layout that the parent has.The child will return 0 and the parent will always return a non-negative value.
+Based on the return value the tasks get segregated.
+
+Zombie Process:If the child completed its task and will not say the parent that its done with its work.It is called zombie process.
+To overcome this write an exit(32) 32-exit code or you can also kill the process.You can view this with pf -eaf cmnd where in the child process you will get the <defunct> means its resources are removed.Here the pid and ppid can be known with getpid() and getppid().The ppid of the parent will be the pid of the terminal we are working on.
+
+Orphan Process: If the child is executing but the parent is not waiting and left then its called orphan process.In this case the OS will adopt the child process and finish the process.To overcome this we use wait() or wait pid().So the parent will wait for the child process to complete and the ppid of the child will be of parent only and not the OS when wait() is called.
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+exec()
+
+To create a process from the child process we can use exec() family functions.
+
+NOTE: the code above the exec() call gets printed but not after.Because exec() will replace the already existing memory layout with the new program memory layout.So the statements whatever you write after exec() call do not get printed or executed.
+
+All these functions are declared in <unistd.h>:
+
+Function	Description
+execl()	        Executes a program, passing arguments as a list.
+execle()	Like execl(), but allows specifying environment.
+execlp()	Like execl(), but searches PATH for the executable.
+execv()	        Executes a program, passing arguments as an array.
+execvp()	Like execv(), but searches PATH.
+execvpe()	Like execvp(), but allows specifying environment (GNU extension)
+
+To add to the existing path?
+          export PATH=$PATH:/your/custom/path
+
+Example usage of all these:
+
+#include<stdio.h>
+#include<unistd.h>
+#include<fcntl.h>
+#include<sys/wait.h>
+int main()
+{
+char *env[]={"Var=hello",NULL};
+printf("Before the exec call1\n");
+printf("Before the exec call2\n");
+printf("Before the exec call3\n");
+printf("Before the exec call4\n");
+//execl("/home/hasitha/Syscalls/pid","pid",NULL);
+execlp("pid","pid",NULL);
+if (execlp("pid", "pid", NULL) == -1) 
+{
+    perror("execlp failed");
+}
+//execle("/home/hasitha/Syscalls/pid","pid",NULL,env);
+//execv("/home/hasitha/Syscalls/pid",env);
+//execvp("pid",env);
+//execvpe("/home/hasitha/Syscalls/pid",env);
+printf("After calling the exec\n");
+}
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Pointer to an Array
+
+Syntax: type (*ptr)[size];
+Example:
+#include <stdio.h>
+int main() 
+{
+int arr[5] = {10, 20, 30, 40, 50};
+int (*ptr)[5] = &arr;  // Pointer to array of 5 integers
+
+for (int i = 0; i < 5; i++) {
+printf("%d ", (*ptr)[i]);  // Dereferencing the pointer to access array elements
+}
+}
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------Function Pointer
+
+Syntax: return_type (*func_ptr)(parameter_types);
+
+Example:
+#include <stdio.h>
+int add(int a, int b) 
+{
+    return a + b;
+}
+int main() 
+{
+    int (*func_ptr)(int, int) = add;  // Function pointer to 'add'
+
+    int result = func_ptr(5, 3);  // Calling the function via pointer
+    printf("Result: %d\n", result);
+
+    return 0;
+}
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Threads
+#include<pthread.h>
+>>Threads are used for inter-process communication.
+>>Threads are used for multi-processing
+>>In threads,a new memory layout is not created like fork().Here,a new stack segment is created when a thread is called.There are few API's like,
+pthread_create()->used to create a thread
+pthread_exit()or pthread_cancel()->To exit the thread
+pthread_join()->wait for the child to get executed
+
+>>To launch some other applications we use process.If there is no other application but have to run multiprocess we use threads
+getpid() and getppid() to get the pid and parent pid
+
+pthread_t pthread_self(void);   //To find thread id
+pthread_equal();
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------The global variable where it gets updated is called "critical section"
+
+Thread Attributes
+1)Joinable/detachable
+2)Stack size
+3)Stack guard size              //These are the default attributes.If you pass NULL,the compiler takes the default values to set them we have few API's 
+4)Scheduling                   
+
+To read attributes of a thread we use,
+pthread_getattr_np()   //To read the overall attributes
+
+int pthread_getattr_np(pthread_t thread,pthread_attr_t *attr);  //thread and address
+
+Function	                 Purpose
+pthread_attr_init()	        Initialize attribute object
+pthread_attr_destroy()	        Free resources used by attribute object
+pthread_attr_setstacksize()	Set stack size
+pthread_attr_getstacksize()	Get stack size
+pthread_attr_setschedpolicy()	Set scheduling policy
+pthread_attr_getschedpolicy()	Get scheduling policy
+
+---------------------------------------------------------------------
+#include <pthread.h>
+#include <stdio.h>
+
+int main() {
+    pthread_attr_t attr;
+
+    // Initialize the attribute object
+    pthread_attr_init(&attr);
+    printf("Attribute object initialized.\n");
+
+    // Destroy the attribute object
+    pthread_attr_destroy(&attr);
+    printf("Attribute object destroyed.\n");
+
+    return 0;
+}
+
+-------------------------------------------------------------------------
+#include <pthread.h>
+#include <stdio.h>
+
+int main() {
+    pthread_attr_t attr;
+    size_t stacksize;
+
+    pthread_attr_init(&attr);
+
+    // Set stack size to 1MB
+    pthread_attr_setstacksize(&attr, 1024 * 1024);
+
+    // Get and print stack size
+    pthread_attr_getstacksize(&attr, &stacksize);
+    printf("Stack size: %zu bytes\n", stacksize);
+
+    pthread_attr_destroy(&attr);
+    return 0;
+}
+----------------------------------------------------------------------------
+
+#include <pthread.h>
+#include <stdio.h>
+
+int main() {
+    pthread_attr_t attr;
+    int policy;
+
+    pthread_attr_init(&attr);
+
+    // Set scheduling policy to Round Robin
+    pthread_attr_setschedpolicy(&attr, SCHED_RR);
+
+    // Get and print scheduling policy
+    pthread_attr_getschedpolicy(&attr, &policy);
+
+    switch (policy) {
+        case SCHED_FIFO:  printf("Scheduling policy: SCHED_FIFO\n"); break;
+        case SCHED_RR:    printf("Scheduling policy: SCHED_RR\n"); break;
+        case SCHED_OTHER: printf("Scheduling policy: SCHED_OTHER\n"); break;
+        default:          printf("Unknown policy\n");
+    }
+
+    pthread_attr_destroy(&attr);
+    return 0;
+}
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------Mutex(Synchronization calls-Mutex and Semaphores)
+
+
+#include <stdio.h>
+#include <pthread.h>
+
+int shared_counter = 0;
+pthread_mutex_t lock;
+
+void* increment(void* arg) 
+{
+    for (int i = 0; i < 100000; i++) 
+    {
+        // Entry section: lock the mutex
+        pthread_mutex_lock(&lock);
+
+        // Critical section: modify shared resource
+        shared_counter++;
+
+        // Exit section: unlock the mutex
+        pthread_mutex_unlock(&lock);
+    }
+    return NULL;
+}
+
+int main() {
+    pthread_t t1, t2;
+
+    // Initialize the mutex
+    pthread_mutex_init(&lock, NULL);
+
+    // Create two threads
+    pthread_create(&t1, NULL, increment, NULL);
+    pthread_create(&t2, NULL, increment, NULL);
+
+    // Wait for threads to finish
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+
+    // Destroy the mutex
+    pthread_mutex_destroy(&lock);
+
+    printf("Final counter value: %d\n", shared_counter);
+    return 0;
+}
+
+Explanation:
+>>Shared Resource: shared_counter is accessed by both threads.
+>>Mutex (lock): Ensures only one thread enters the critical section at a time.
+>>pthread_mutex_lock() / pthread_mutex_unlock(): These functions protect the critical section.
+>>Without the mutex, both threads could increment the counter simultaneously, leading to incorrect results due to "race conditions".
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Pipes
+
+>>Pipes supports only related process(parent and child process)
+Eg:
+#include <stdio.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <string.h>
+
+int main() {
+    int fd[2]; // fd[0] = read end, fd[1] = write end
+    pid_t pid;
+    char write_msg[] = "Hello from parent!";
+    char read_msg[100];
+
+    // Create pipe
+    if (pipe(fd) == -1) {
+        perror("Pipe failed");
+        exit(1);
+    }
+
+    // Fork a child process
+    pid = fork();
+
+    if (pid < 0) {
+        perror("Fork failed");
+        exit(1);
+    }
+
+    if (pid > 0) {
+        // Parent process
+        close(fd[0]); // Close unused read end
+        write(fd[1], write_msg, strlen(write_msg) + 1);
+        close(fd[1]); // Close write end after writing
+    } else {
+        // Child process
+        close(fd[1]); // Close unused write end
+        read(fd[0], read_msg, sizeof(read_msg));
+        printf("Child received: %s\n", read_msg);
+        close(fd[0]); // Close read end after reading
+    }
+
+    return 0;
+}
+1.pipe(fd) creates a pipe with two file descriptors: fd[0] for reading, fd[1] for writing.
+2.fork() creates a child process.
+3.The parent writes to the pipe, and the child reads from it.
+4.close() is used to shut down unused ends to avoid deadlocks.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
